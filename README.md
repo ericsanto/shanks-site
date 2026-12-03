@@ -4,20 +4,21 @@ Site do laboratório distribuído SHANKS. Inclui documentação do `config.yml`,
 
 Fonte: React, Next.js, TypeScript, Tailwind CSS e Lucide. O build gera HTML/CSS/JavaScript estáticos; a imagem final os serve com Nginx.
 
-## CI/CD → Docker Hub
+## CI/CD → Docker Hub → VPS Hostinger
 
 O workflow `.github/workflows/docker.yml` executa:
 
 1. **Em cada PR para `main`:** compila o site dentro do Docker, verifica os tipos durante o build e executa testes HTTP na imagem: Nginx, healthcheck, home, documentação, download do YAML, imagem do Grafana e resposta 404.
 2. **Após um push/merge em `main`:** repete a CI e, somente depois do sucesso, publica `eric096/shanks` no Docker Hub.
-3. **Execução manual em `main`:** permite reconstruir e publicar pela aba Actions.
+3. **Depois da publicação:** entra por SSH como `root` na VPS Hostinger, acessa `~/shanks-front` e atualiza os serviços de `docker-compose.yml`.
+4. **Execução manual em `main`:** permite reconstruir, publicar e fazer o deploy pela aba Actions.
 
 Tags publicadas:
 
 - `eric096/shanks:latest`: versão mais recente aprovada da `main`.
 - `eric096/shanks:sha-<commit-completo>`: versão identificada pelo commit, para rastrear uma publicação ou voltar a ela.
 
-A publicação gera uma imagem para Linux AMD64 e ARM64. A compilação do site é feita na arquitetura do runner, pois os arquivos estáticos são independentes da arquitetura do Nginx final. Os PRs executam testes sem usar o token Docker Hub. As Actions estão fixadas pelos SHAs dos respectivos fornecedores.
+A publicação gera uma imagem para Linux AMD64 e ARM64. A compilação do site é feita na arquitetura do runner, pois os arquivos estáticos são independentes da arquitetura do Nginx final. Os PRs executam testes sem usar os tokens Docker Hub ou SSH; publicação e deploy são exclusivos da `main`. As Actions estão fixadas pelos SHAs dos respectivos fornecedores.
 
 ### Configuração necessária no GitHub
 
@@ -26,18 +27,44 @@ No repositório **Settings → Secrets and variables → Actions → Secrets**, 
 | Secret | Valor |
 | --- | --- |
 | `DOCKERHUB_TOKEN` | Token de acesso do usuário `eric096`, com permissão de escrita para o repositório Docker Hub `eric096/shanks`. |
+| `VPS_HOST` | IP ou hostname da VPS Hostinger, sem `root@` e sem porta. |
+| `VPS_SSH_KEY` | Chave privada SSH sem passphrase, correspondente a uma chave pública já autorizada para `root` na VPS. |
+| `VPS_KNOWN_HOSTS` | Entrada do `known_hosts` com a chave pública verificada do servidor SSH. |
 
 Não coloque o token no código, nos arquivos `.env` ou em comentários do GitHub. O usuário Docker Hub e o nome da imagem já estão definidos no workflow.
 
 Opcionalmente, em **Variables**, crie `PUBLIC_SITE_URL` com a URL definitiva do site, por exemplo `https://shanks.seudominio.com`. Ela é incorporada aos metadados na próxima compilação; não é uma credencial.
 
-O secret é necessário para publicar, e não para validar um PR. Depois de configurar o token, faça o merge do PR ou execute o workflow manualmente em `main`. Se o token ainda não existir, a etapa de publicação falhará com uma mensagem indicando a configuração faltante.
+Os secrets são usados somente para publicar e fazer deploy, e não para validar um PR. Se algum estiver ausente, a etapa correspondente falhará com uma mensagem indicando o nome faltante.
+
+Opcionalmente, crie a variável `VPS_SSH_PORT` se a porta SSH for diferente de `22`. O usuário é `root`; o caminho é relativo à pasta inicial desse usuário: `~/shanks-front/docker-compose.yml` (normalmente `/root/shanks-front/docker-compose.yml`). O script exige que esse arquivo já exista. Docker Engine e o plugin Docker Compose precisam estar instalados na VPS, e a porta SSH deve estar acessível ao runner.
+
+Use uma chave SSH dedicada para essa automação e autorize sua chave pública para `root`. Cadastre a chave privada apenas em `VPS_SSH_KEY`. A autenticação é não interativa, por chave; o workflow não solicita senha durante a execução.
+
+Para preparar `VPS_KNOWN_HOSTS`, obtenha a chave pública do servidor em uma máquina de confiança, por exemplo:
+
+```bash
+ssh-keyscan -t ed25519 -p 22 -H IP_DA_VPS > vps_known_hosts
+ssh-keygen -lf vps_known_hosts
+```
+
+Confira o fingerprint pelo console da VPS na Hostinger, por exemplo:
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Depois de confirmar que os fingerprints coincidem, copie o conteúdo de `vps_known_hosts` para o secret. Ajuste a porta e o tipo de chave se sua instalação usar outros valores. A CI exige a chave conhecida e mantém `StrictHostKeyChecking=yes`.
+
+Os dados de SSH da VPS ficam no painel da Hostinger: [acesso SSH ao VPS](https://www.hostinger.com/support/5723772-how-to-connect-to-your-vps-via-ssh-at-hostinger/).
+
+Após configurar os secrets, faça o merge do PR ou execute o workflow manualmente em `main`.
 
 Referências oficiais: [Docker com GitHub Actions](https://docs.docker.com/build/ci/github-actions/), [tags e labels](https://docs.docker.com/build/ci/github-actions/manage-tags-labels/).
 
 ## VPS: apenas um compose.yaml
 
-Depois que a CI/CD publicar a imagem no Docker Hub, a VPS precisa somente de Docker Engine, Docker Compose e do arquivo `compose.yaml` abaixo. Salve esse arquivo na pasta usada pela sua automação.
+Na VPS, crie `~/shanks-front/docker-compose.yml` com o conteúdo abaixo. Essa é a pasta usada pelo deploy via SSH. A VPS precisa somente de Docker Engine, Docker Compose e desse arquivo.
 
 ```yaml
 name: shanks-site
@@ -58,30 +85,35 @@ services:
 
 Esse Compose é independente do repositório: a imagem contém o site e a configuração do Nginx. Todas as variáveis no exemplo têm valores padrão; o arquivo funciona sozinho, sem `.env`, código-fonte ou arquivos de configuração adicionais.
 
-Para iniciar, execute na pasta onde salvou o Compose:
+Para iniciar manualmente, depois da primeira publicação da imagem:
 
 ```bash
-docker compose up -d
+cd ~/shanks-front
+docker compose -f docker-compose.yml up -d
 ```
 
 O site fica em `http://IP_DA_VPS:8080`. Se sua instalação do Docker exigir privilégios, use `sudo`. A tag `eric096/shanks:latest` precisa ter sido publicada antes da primeira inicialização.
 
 ### Atualizar após uma publicação
 
-A automação da VPS executa, na mesma pasta:
+A etapa `deploy` aguarda a conclusão da publicação no Docker Hub e executa via SSH:
 
 ```bash
-docker compose pull site
-docker compose up -d --no-deps site
+cd ~/shanks-front
+docker compose -f docker-compose.yml pull
+docker compose -f docker-compose.yml up -d
+docker compose -f docker-compose.yml ps
 ```
+
+Esses são os mesmos comandos `docker compose pull` e `docker compose up -d`, selecionando explicitamente o arquivo que você informou. A VPS continua sem precisar clonar o repositório. Se o pull falhar, a recriação não é executada e o job falha.
 
 O primeiro comando baixa a imagem nova; o segundo recria o contêiner quando a imagem mudou. **`docker restart` sozinho reinicia o contêiner existente com a mesma imagem.**
 
 Para acompanhar:
 
 ```bash
-docker compose ps
-docker compose logs --tail=100 site
+docker compose -f docker-compose.yml ps
+docker compose -f docker-compose.yml logs --tail=100 site
 curl -f http://127.0.0.1:8080/healthz
 ```
 
@@ -89,7 +121,7 @@ Para mudar a imagem ou a porta, edite diretamente o `compose.yaml`. As variávei
 
 Para rollback, use em `image:` uma tag `eric096/shanks:sha-<commit>` já publicada e execute os comandos de atualização. Se a imagem estiver privada no Docker Hub, a VPS precisa estar autenticada com uma conta autorizada a baixá-la.
 
-A CI/CD termina na publicação da imagem no Docker Hub. A automação da VPS cuida de baixar a versão e recriar o contêiner.
+O fluxo completo é: CI → publicação no Docker Hub → SSH na VPS → pull → recriação dos contêineres. O workflow não copia código-fonte nem modifica o arquivo Compose da VPS.
 
 ## Desenvolvimento e build local
 
@@ -138,7 +170,8 @@ Use essa configuração alternativa separadamente do `compose.yaml`, que consome
 | `public/examples/` | Exemplos para baixar |
 | `public/images/grafana/` | Capturas dos painéis |
 | `deploy/nginx.conf` | Servidor HTTP da imagem |
-| `.github/workflows/docker.yml` | Validação e publicação Docker Hub |
+| `.github/workflows/docker.yml` | Validação, publicação Docker Hub e deploy SSH |
+| `scripts/deploy-vps.sh` | Acesso SSH e atualização do Compose na VPS |
 
 O prebuild sincroniza `public/examples/` com o conteúdo mostrado nos guias. Novas páginas em `docPages` são incluídas na exportação por `generateStaticParams`. O site é servido na raiz do domínio/subdomínio.
 
