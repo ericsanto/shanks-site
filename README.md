@@ -35,31 +35,47 @@ O secret é necessário para publicar, e não para validar um PR. Depois de conf
 
 Referências oficiais: [Docker com GitHub Actions](https://docs.docker.com/build/ci/github-actions/), [tags e labels](https://docs.docker.com/build/ci/github-actions/manage-tags-labels/).
 
-## Consumir a imagem na VPS
+## VPS: apenas um compose.yaml
 
-A CI/CD termina ao publicar a imagem no Docker Hub. Ela não recebe acesso SSH nem executa comandos na VPS. O `compose.yaml` está preparado para consumir a imagem pronta, sem compilar o código na VPS.
+Depois que a CI/CD publicar a imagem no Docker Hub, a VPS precisa somente de Docker Engine, Docker Compose e do arquivo `compose.yaml` abaixo. Salve esse arquivo na pasta usada pela sua automação.
 
-Na primeira instalação, em uma máquina com Docker Engine e Docker Compose:
+```yaml
+name: shanks-site
+services:
+  site:
+    image: ${SHANKS_IMAGE:-eric096/shanks:latest}
+    pull_policy: always
+    restart: unless-stopped
+    ports:
+      - "${SHANKS_BIND_IP:-0.0.0.0}:${SHANKS_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+```
+
+Esse Compose é independente do repositório: a imagem contém o site e a configuração do Nginx. Todas as variáveis no exemplo têm valores padrão; o arquivo funciona sozinho, sem `.env`, código-fonte ou arquivos de configuração adicionais.
+
+Para iniciar, execute na pasta onde salvou o Compose:
 
 ```bash
-git clone https://github.com/ericsanto/shanks-site.git
-cd shanks-site
-cp .env.example .env
 docker compose up -d
 ```
 
-Se o Docker da sua instalação exigir privilégios, use `sudo` nos comandos Docker. O site fica em `http://IP_DA_VPS:8080`; você pode alterar a porta e o endereço de escuta no `.env`. A tag `latest` precisa ter sido publicada antes da primeira instalação.
+O site fica em `http://IP_DA_VPS:8080`. Se sua instalação do Docker exigir privilégios, use `sudo`. A tag `eric096/shanks:latest` precisa ter sido publicada antes da primeira inicialização.
 
 ### Atualizar após uma publicação
 
-O processo que você já usa na VPS deverá executar, na pasta do Compose:
+A automação da VPS executa, na mesma pasta:
 
 ```bash
 docker compose pull site
 docker compose up -d --no-deps site
 ```
 
-O primeiro comando baixa a imagem nova; o segundo recria o contêiner quando a imagem mudou. **`docker restart` sozinho reinicia o contêiner existente com a mesma imagem.** Esses comandos também podem ser usados pela sua automação de atualização na VPS.
+O primeiro comando baixa a imagem nova; o segundo recria o contêiner quando a imagem mudou. **`docker restart` sozinho reinicia o contêiner existente com a mesma imagem.**
 
 Para acompanhar:
 
@@ -69,9 +85,11 @@ docker compose logs --tail=100 site
 curl -f http://127.0.0.1:8080/healthz
 ```
 
-Se a imagem estiver privada no Docker Hub, a VPS precisa estar autenticada com uma conta autorizada a baixá-la. Para rollback, altere `SHANKS_IMAGE` no `.env` para uma tag `eric096/shanks:sha-<commit>` já publicada e execute novamente os dois comandos de atualização.
+Para mudar a imagem ou a porta, edite diretamente o `compose.yaml`. As variáveis `SHANKS_IMAGE`, `SHANKS_PORT` e `SHANKS_BIND_IP` são alternativas opcionais para quem quiser parametrizar a configuração; nenhum arquivo `.env` é obrigatório.
 
-O Compose usa a imagem configurada em `SHANKS_IMAGE` e tem `restart: unless-stopped` para recuperação de reinicializações. Isso não substitui o download/recriação necessário para atualizar a versão.
+Para rollback, use em `image:` uma tag `eric096/shanks:sha-<commit>` já publicada e execute os comandos de atualização. Se a imagem estiver privada no Docker Hub, a VPS precisa estar autenticada com uma conta autorizada a baixá-la.
+
+A CI/CD termina na publicação da imagem no Docker Hub. A automação da VPS cuida de baixar a versão e recriar o contêiner.
 
 ## Desenvolvimento e build local
 
@@ -124,6 +142,6 @@ Use essa configuração alternativa separadamente do `compose.yaml`, que consome
 
 O prebuild sincroniza `public/examples/` com o conteúdo mostrado nos guias. Novas páginas em `docPages` são incluídas na exportação por `generateStaticParams`. O site é servido na raiz do domínio/subdomínio.
 
-Para domínio e HTTPS, configure o proxy reverso já usado na VPS para `127.0.0.1:8080`, ajustando `SHANKS_BIND_IP=127.0.0.1` quando o proxy estiver no mesmo host. Há um exemplo em `deploy/Caddyfile.example`.
+Para domínio e HTTPS, configure o proxy reverso já usado na VPS para `127.0.0.1:8080`. Quando o proxy estiver no mesmo host, publique a porta como `127.0.0.1:8080:80` no próprio Compose. O proxy pode ser o que você já utiliza na VPS.
 
 Este repositório hospeda a documentação do SHANKS. Iniciar a imagem do site não instala nem inicia o cluster Hadoop/Spark descrito nos exemplos.
