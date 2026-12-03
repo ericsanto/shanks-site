@@ -1,0 +1,24 @@
+# Exemplo didatico para dois workers com GPU.
+# Salve como config.yml e substitua IPs e usuarios.
+cluster:
+  namenode:
+    user: seu_usuario
+    name: master
+    ip: 192.0.2.10
+    yarn_limit: 4
+    cpu: 2
+
+  datanodes:
+    - user: seu_usuario
+      name: gpu-01
+      ip: 192.0.2.21
+      yarn_limit: 6
+      cpu: 4
+      gpu: true
+
+    - user: seu_usuario
+      name: gpu-02
+      ip: 192.0.2.22
+      yarn_limit: 6
+      cpu: 4
+      gpu: true

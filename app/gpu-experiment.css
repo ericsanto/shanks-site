@@ -1,0 +1,10 @@
+.two-gpu-callout{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:28px;margin-top:28px;padding:30px;border:1px solid #664052;border-radius:7px;background:radial-gradient(ellipse at top left,#5d263834,transparent 70%),#1a161f}
+.two-gpu-badge{display:flex;align-items:center;gap:14px;padding-right:27px;border-right:1px solid #49303f;color:#e79aaf}
+.two-gpu-badge>span{font-family:var(--font-mono);font-size:9px;letter-spacing:1px;line-height:1.7}
+.two-gpu-badge strong{display:block;font-family:Arial,Helvetica,sans-serif;font-size:28px;font-weight:500;letter-spacing:-1px;color:#f2d0d9}
+.two-gpu-copy>span{color:#bb8198;font-family:var(--font-mono);font-size:9px;letter-spacing:1px}
+.two-gpu-copy h3{margin:9px 0 10px;font-weight:500;font-size:21px;letter-spacing:-.6px;line-height:1.3}
+.two-gpu-copy p{margin:0;max-width:570px;color:#a59aaa;font-size:14px;line-height:1.8}
+.two-gpu-callout>.button{white-space:nowrap;gap:12px}
+@media(max-width:950px){.two-gpu-callout{grid-template-columns:auto minmax(0,1fr);gap:22px}.two-gpu-callout>.button{grid-column:2;justify-self:start}.two-gpu-badge{align-self:start}}
+@media(max-width:580px){.two-gpu-callout{grid-template-columns:1fr;padding:24px;gap:20px}.two-gpu-badge{padding:0 0 15px;border-right:0;border-bottom:1px solid #49303f}.two-gpu-badge>span{display:flex;align-items:center;gap:16px}.two-gpu-badge br{display:none}.two-gpu-badge strong{font-size:24px}.two-gpu-callout>.button{grid-column:1;justify-self:start}.two-gpu-copy h3{font-size:23px}}

@@ -1,0 +1,25 @@
+# Exemplo didatico: substitua IPs e usuarios antes de usar.
+# 192.0.2.0/24 e uma faixa reservada para documentacao.
+cluster:
+  namenode:
+    user: seu_usuario
+    name: master
+    ip: 192.0.2.10
+    yarn_limit: 4  # GiB anunciados ao YARN
+    cpu: 2         # vcores anunciados ao YARN
+
+  datanodes:
+    # Raspberry Pi / ARM64
+    - user: seu_usuario
+      name: worker-arm
+      ip: 192.0.2.11
+      yarn_limit: 3
+      cpu: 2
+
+    # Notebook / AMD64 com GPU
+    - user: seu_usuario
+      name: worker-gpu
+      ip: 192.0.2.21
+      yarn_limit: 6
+      cpu: 4
+      gpu: true
