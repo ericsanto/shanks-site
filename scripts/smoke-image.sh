@@ -41,8 +41,42 @@ curl --fail --silent --show-error \
   http://127.0.0.1:9000/images/grafana/terasort-5gb-rede.jpg > "$workdir/grafana.jpg"
 test -s "$workdir/grafana.jpg"
 
+for locale in pt en es; do
+  prefix="/$locale"
+  html_lang="$locale"
+  if [ "$locale" = pt ]; then
+    prefix=''
+    html_lang='pt-BR'
+  fi
+  curl --fail --silent --show-error \
+    "http://127.0.0.1:9000$prefix/" > "$workdir/home-$locale.html"
+  grep -q "<html lang=\"$html_lang\"" "$workdir/home-$locale.html"
+  grep -q "href=\"$prefix/docs\"" "$workdir/home-$locale.html"
+  if [ "$locale" = en ]; then
+    grep -Fq 'Different machines.' "$workdir/home-$locale.html"
+    guide_title='From config.yml to your first job.'
+  elif [ "$locale" = es ]; then
+    grep -Fq 'Máquinas diferentes.' "$workdir/home-$locale.html"
+    guide_title='Del config.yml al primer job.'
+  else
+    grep -Fq 'Máquinas diferentes.' "$workdir/home-$locale.html"
+    guide_title='Do config.yml ao primeiro job.'
+  fi
+  for slug in '' primeiros-passos configuracao dados-e-spark \
+    treinamento-distribuido data-parallelism experimento-duas-gpus \
+    model-parallelism spark-yarn operacao contribuir trilha-de-estudos; do
+    curl --fail --silent --show-error \
+      "http://127.0.0.1:9000$prefix/docs/${slug:+$slug/}" > "$workdir/guide-$locale.html"
+    grep -q "<html lang=\"$html_lang\"" "$workdir/guide-$locale.html"
+    if [ "$slug" = primeiros-passos ]; then
+      grep -Fq "<h1>$guide_title</h1>" "$workdir/guide-$locale.html"
+      grep -q 'sudo shanks start' "$workdir/guide-$locale.html"
+    fi
+  done
+done
+
 status="$(curl --silent --show-error --output "$workdir/not-found.html" \
   --write-out '%{http_code}' http://127.0.0.1:9000/pagina-inexistente-ci/)"
 test "$status" = 404
 grep -q '<html' "$workdir/not-found.html"
-printf 'Imagem validada: Next.js na porta 9000, healthcheck, usuario node, home, guias, downloads, Grafana e 404.\n'
+printf 'Imagem validada: Next.js na porta 9000, healthcheck, usuario node, home e 12 guias em PT/EN/ES, downloads, Grafana e 404.\n'

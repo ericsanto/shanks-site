@@ -10,7 +10,8 @@
     "dev": "next dev --hostname 0.0.0.0",
     "prebuild": "node scripts/sync-doc-examples.mjs",
     "build": "next build --webpack",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test:i18n": "node scripts/check-translations.mjs"
   },
   "dependencies": {
     "lucide-react": "1.31.0",

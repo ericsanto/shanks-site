@@ -124,6 +124,14 @@ O healthcheck exige HTTP 200 em `http://127.0.0.1:9000/healthz/` dentro do cont�
 
 `docker restart` sozinho mantém a imagem atual; a atualização usa pull e recriação.
 
+## Idiomas
+
+O português continua nos endereços originais (`/` e `/docs/...`). Inglês e espanhol usam `/en/` e `/es/`, incluindo os 12 guias. O seletor PT / EN / ES mantém a página, os parâmetros da URL e a seção atual; os links internos e a busca continuam no idioma escolhido.
+
+As traduções são locais, sem API externa, e já são renderizadas no HTML. Cada versão tem idioma do documento, título, descrição, URL canônica e referências `hreflang` próprias. Os slugs e as âncoras dos guias permanecem estáveis; comandos, chaves YAML, scripts, notebooks e capturas reais do Grafana mantêm seus conteúdos originais.
+
+Ao editar textos, atualize os catálogos correspondentes em `lib/locales`. As chaves são os textos em português; os valores são as traduções. Preserve os trechos entre crases e os marcadores como `{filename}` e `{count}`. `npm run test:i18n` verifica a cobertura dos guias, a integridade dos comandos, os marcadores e os links. A CI executa essa verificação no build e também consulta as páginas traduzidas dentro da imagem.
+
 ## Desenvolvimento e build local
 
 Requisitos: Node.js 24 LTS (ou 22.13+) e npm.
@@ -138,6 +146,7 @@ Abra `http://localhost:3000`. Para compilar e verificar:
 ```bash
 npm run build
 npm run check
+npm run test:i18n
 ```
 
 O build usa `output: "standalone"` e gera o servidor mínimo em `.next/standalone`. O Dockerfile copia esse servidor, `.next/static` e `public` para a imagem Node.js de produção. Os arquivos de build não são versionados.
@@ -161,7 +170,10 @@ Use essa configuração alternativa separadamente do `compose.yaml`, que consome
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `app/page.tsx` | Página principal |
+| `components/shanks/home.tsx` | Página principal compartilhada entre idiomas |
+| `app/(pt)` e `app/[locale]` | Rotas em português e versões em inglês/espanhol |
+| `lib/locales/ui.*.json` e `lib/locales/docs.*.json` | Traduções da interface e dos guias |
+| `lib/i18n.ts` e `lib/i18n-server.ts` | Idiomas, links, conteúdo traduzido e metadados |
 | `app/globals.css` e `app/docs/docs.css` | Design e tipografia |
 | `lib/documentation.ts` | Guias e organização da documentação |
 | `lib/getting-started.ts` | Passo a passo de uso do cluster |
