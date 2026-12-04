@@ -1,3 +1,0 @@
-shanks.com.br {
-	reverse_proxy nginx-central:80
-}

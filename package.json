@@ -10,7 +10,6 @@
     "dev": "next dev --hostname 0.0.0.0",
     "prebuild": "node scripts/sync-doc-examples.mjs",
     "build": "next build --webpack",
-    "postbuild": "node scripts/publish-static.mjs",
     "check": "tsc --noEmit"
   },
   "dependencies": {

@@ -8,10 +8,4 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
     restart: unless-stopped
     ports:
-      - "${SHANKS_BIND_IP:-0.0.0.0}:${SHANKS_PORT:-8080}:80"
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
+      - "${SHANKS_BIND_IP:-127.0.0.1}:${SHANKS_PORT:-9000}:9000"

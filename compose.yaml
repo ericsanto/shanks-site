@@ -5,19 +5,13 @@ services:
     pull_policy: always
     restart: unless-stopped
     expose:
-      - "80"
+      - "9000"
     networks:
-      proxy:
+      caddy:
         aliases:
-          - shanks-site
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
+          - frontend_shanks_site
 
 networks:
-  proxy:
+  caddy:
     external: true
-    name: ${PROXY_NETWORK:-proxy}
+    name: caddy
