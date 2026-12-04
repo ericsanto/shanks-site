@@ -28,8 +28,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validar script de deploy
-        run: bash -n scripts/deploy-vps.sh
+      - name: Validar scripts
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
 
       - name: Preparar Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
@@ -48,6 +51,9 @@ jobs:
 
       - name: Testar site dentro do container
         run: bash scripts/smoke-image.sh shanks-site:ci
+
+      - name: Validar Caddy e Nginx central
+        run: bash scripts/smoke-proxy.sh shanks-site:ci
 
   publish:
     name: Publicar eric096/shanks

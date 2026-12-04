@@ -2,7 +2,7 @@
 
 Site do laboratório distribuído SHANKS. Inclui documentação do `config.yml`, passo a passo de operação, exemplos de treinamento com duas GPUs, galeria do Grafana e trilha de contribuição. O design e o conteúdo da versão publicada foram mantidos.
 
-Fonte: React, Next.js, TypeScript, Tailwind CSS e Lucide. O build gera HTML/CSS/JavaScript estáticos; a imagem final os serve com Nginx.
+Fonte: React, Next.js, TypeScript, Tailwind CSS e Lucide. O build gera HTML/CSS/JavaScript estáticos; a imagem final os serve com Nginx. Na VPS, Caddy e Nginx central formam a infraestrutura compartilhada de entrada.
 
 ## CI/CD → Docker Hub → VPS Hostinger
 
@@ -33,7 +33,7 @@ No repositório **Settings → Secrets and variables → Actions → Secrets**, 
 
 Não coloque o token no código, nos arquivos `.env` ou em comentários do GitHub. O usuário Docker Hub e o nome da imagem já estão definidos no workflow.
 
-Opcionalmente, em **Variables**, crie `PUBLIC_SITE_URL` com a URL definitiva do site, por exemplo `https://shanks.seudominio.com`. Ela é incorporada aos metadados na próxima compilação; não é uma credencial.
+Opcionalmente, em **Variables**, crie `PUBLIC_SITE_URL` com a URL definitiva do site, por exemplo `https://shanks.com.br`. Ela é incorporada aos metadados na próxima compilação; não é uma credencial.
 
 Os secrets são usados somente para publicar e fazer deploy, e não para validar um PR. Se algum estiver ausente, a etapa correspondente falhará com uma mensagem indicando o nome faltante.
 
@@ -64,7 +64,7 @@ Referências oficiais: [Docker com GitHub Actions](https://docs.docker.com/build
 
 ## VPS: apenas um compose.yaml
 
-Na VPS, crie `~/shanks-front/docker-compose.yml` com o conteúdo abaixo. Essa é a pasta usada pelo deploy via SSH. A VPS precisa somente de Docker Engine, Docker Compose e desse arquivo.
+Na VPS, crie `~/shanks-front/docker-compose.yml` com o conteúdo abaixo. Essa é a pasta usada pelo deploy via SSH. Para a aplicacao, a VPS precisa de Docker Engine, Docker Compose e desse arquivo. A infraestrutura compartilhada Caddy + Nginx central e configurada uma vez, conforme [deploy/proxy/README.md](deploy/proxy/README.md).
 
 ```yaml
 name: shanks-site
@@ -73,26 +73,35 @@ services:
     image: ${SHANKS_IMAGE:-eric096/shanks:latest}
     pull_policy: always
     restart: unless-stopped
-    ports:
-      - "${SHANKS_BIND_IP:-0.0.0.0}:${SHANKS_PORT:-8080}:80"
+    expose:
+      - "80"
+    networks:
+      proxy:
+        aliases:
+          - shanks-site
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 5s
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-proxy}
 ```
 
-Esse Compose é independente do repositório: a imagem contém o site e a configuração do Nginx. Todas as variáveis no exemplo têm valores padrão; o arquivo funciona sozinho, sem `.env`, código-fonte ou arquivos de configuração adicionais.
+Esse Compose é independente do repositório: a imagem contém o site e seu servidor de arquivos Nginx. A aplicacao usa somente a rede Docker externa `proxy`, com o alias `shanks-site`, sem publicar portas no host. Com a rede `proxy` ja preparada, todas as variáveis no exemplo têm valores padrão; o Compose da aplicacao funciona sem `.env`, código-fonte ou outros arquivos da aplicacao.
 
-Para iniciar manualmente, depois da primeira publicação da imagem:
+Depois de preparar o [proxy central](deploy/proxy/README.md), iniciar manualmente a aplicacao exige apenas a primeira publicacao da imagem:
 
 ```bash
 cd ~/shanks-front
 docker compose -f docker-compose.yml up -d
 ```
 
-O site fica em `http://IP_DA_VPS:8080`. Se sua instalação do Docker exigir privilégios, use `sudo`. A tag `eric096/shanks:latest` precisa ter sido publicada antes da primeira inicialização.
+Com o proxy central e o DNS configurados, o site fica em `https://shanks.com.br`. Se sua instalação do Docker exigir privilégios, use `sudo`. A tag `eric096/shanks:latest` precisa ter sido publicada antes da primeira inicialização.
 
 ### Atualizar após uma publicação
 
@@ -114,10 +123,10 @@ Para acompanhar:
 ```bash
 docker compose -f docker-compose.yml ps
 docker compose -f docker-compose.yml logs --tail=100 site
-curl -f http://127.0.0.1:8080/healthz
+docker compose -f docker-compose.yml exec -T site wget -q -O - http://127.0.0.1/healthz
 ```
 
-Para mudar a imagem ou a porta, edite diretamente o `compose.yaml`. As variáveis `SHANKS_IMAGE`, `SHANKS_PORT` e `SHANKS_BIND_IP` são alternativas opcionais para quem quiser parametrizar a configuração; nenhum arquivo `.env` é obrigatório.
+Para mudar a imagem, edite `image:` no `docker-compose.yml` ou use a variavel opcional `SHANKS_IMAGE`. `PROXY_NETWORK` permite selecionar outra rede externa, que deve ser a mesma do proxy central. Nenhum arquivo `.env` é obrigatório. As portas publicas sao definidas no Compose do proxy central.
 
 Para rollback, use em `image:` uma tag `eric096/shanks:sha-<commit>` já publicada e execute os comandos de atualização. Se a imagem estiver privada no Docker Hub, a VPS precisa estar autenticada com uma conta autorizada a baixá-la.
 
@@ -169,12 +178,23 @@ Use essa configuração alternativa separadamente do `compose.yaml`, que consome
 | `components/shanks/` | Navegação, configurador e galeria |
 | `public/examples/` | Exemplos para baixar |
 | `public/images/grafana/` | Capturas dos painéis |
-| `deploy/nginx.conf` | Servidor HTTP da imagem |
+| `deploy/nginx.conf` | Servidor HTTP interno da imagem |
+| `deploy/proxy/` | Caddy HTTPS e Nginx central compartilhados na VPS |
 | `.github/workflows/docker.yml` | Validação, publicação Docker Hub e deploy SSH |
 | `scripts/deploy-vps.sh` | Acesso SSH e atualização do Compose na VPS |
 
 O prebuild sincroniza `public/examples/` com o conteúdo mostrado nos guias. Novas páginas em `docPages` são incluídas na exportação por `generateStaticParams`. O site é servido na raiz do domínio/subdomínio.
 
-Para domínio e HTTPS, configure o proxy reverso já usado na VPS para `127.0.0.1:8080`. Quando o proxy estiver no mesmo host, publique a porta como `127.0.0.1:8080:80` no próprio Compose. O proxy pode ser o que você já utiliza na VPS.
+## Caddy e Nginx central
+
+| Componente | Papel |
+| --- | --- |
+| Caddy da VPS | Certificados e HTTPS nas portas publicas 80/443. |
+| Nginx central da VPS | Roteamento por dominio, upstreams/balanceamento e regras como rate limit. |
+| Nginx na imagem SHANKS | Servidor HTTP dos arquivos estaticos do site, acessivel pela rede Docker. |
+
+O Caddy encaminha ao Nginx central; ele seleciona o container de destino. O upstream usa DNS dinamico para acompanhar a recriacao do site durante o deploy. O exemplo de rate limit pode ser ativado depois de voce escolher a politica. Veja os arquivos e as instrucoes em [deploy/proxy/README.md](deploy/proxy/README.md).
+
+Essa infraestrutura central fica separada de `~/shanks-front`, portanto pode atender outras aplicacoes da VPS. O job de deploy do SHANKS continua atualizando somente o Compose da aplicacao.
 
 Este repositório hospeda a documentação do SHANKS. Iniciar a imagem do site não instala nem inicia o cluster Hadoop/Spark descrito nos exemplos.
