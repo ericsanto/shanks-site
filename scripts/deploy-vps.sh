@@ -42,13 +42,12 @@ ssh -T -p "$port" -i "$ssh_dir/key" \
   -o ServerAliveCountMax=4 \
   "root@$VPS_HOST" 'bash -se' <<'REMOTE'
 set -euo pipefail
-cd -- "$HOME/shanks-front"
-if [ ! -f docker-compose.yml ]; then
-  printf 'Arquivo docker-compose.yml nao encontrado em ~/shanks-front.\n' >&2
+cd -- "$HOME/shanks-site"
+if [ ! -f compose.yaml ]; then
+  printf 'Arquivo compose.yaml nao encontrado em ~/shanks-site.\n' >&2
   exit 1
 fi
 
-docker compose -f docker-compose.yml pull
-docker compose -f docker-compose.yml up -d
-docker compose -f docker-compose.yml ps
+docker compose -f compose.yaml pull
+docker compose -f compose.yaml up -d --force-recreate --remove-orphans
 REMOTE
