@@ -1,0 +1,17 @@
+name: shanks-site
+services:
+  site:
+    image: ${SHANKS_IMAGE:-eric096/shanks:latest}
+    pull_policy: always
+    restart: unless-stopped
+    expose:
+      - "9000"
+    networks:
+      caddy:
+        aliases:
+          - frontend_shanks_site
+
+networks:
+  caddy:
+    external: true
+    name: caddy

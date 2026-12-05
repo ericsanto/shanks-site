@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#15131b"/><g transform="translate(0 8)"><title>Chapéu de palha do SHANKS</title>
+  <ellipse cx="32" cy="34" rx="29" ry="8" fill="#a87538"/>
+  <ellipse cx="32" cy="32" rx="29" ry="9" fill="#e8c57d" stroke="#bd914c" stroke-width="1.2"/>
+  <path d="M8 32c6 5 15 6 24 6s18-1 24-6" stroke="#c29a57" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <path d="M17 28c0-9 1-15 6-18 5-4 13-4 18 0 5 3 6 9 6 18-9 5-21 5-30 0Z" fill="#eed18c" stroke="#bd914c" stroke-width="1.2"/>
+  <path d="M23 14c-1 2-2 5-2 8m8-10-1 11m9-11 1 11m5-9 1 8" stroke="#d3ad62" stroke-width=".9" stroke-linecap="round"/>
+  <path d="M17.3 22.7c9 4.5 20.4 4.5 29.4 0l.3 6.2c-9.2 5.1-20.8 5.1-30 0l.3-6.2Z" fill="#f15c6f"/>
+  <path d="M17 28.8c9.2 5.1 20.8 5.1 30 0" stroke="#bc3f54" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M25 10c4-2 10-2 14 0" stroke="#f8e4ae" stroke-width="1.3" stroke-linecap="round"/>
+</g></svg>
