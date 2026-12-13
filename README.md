@@ -18,7 +18,7 @@ Tags publicadas:
 - `eric096/shanks:latest`: versão mais recente aprovada da `main`.
 - `eric096/shanks:sha-<commit-completo>`: versão identificada pelo commit, para rastrear uma publicação ou voltar a ela.
 
-A publicação gera imagens Node.js para Linux AMD64 e ARM64. O build é feito para cada arquitetura, com emulação ARM64 preparada na etapa de publicação. Os PRs executam testes sem usar os tokens Docker Hub ou SSH; publicação e deploy são exclusivos da `main`. As Actions estão fixadas pelos SHAs dos respectivos fornecedores.
+A publicação gera uma imagem Node.js somente para Linux AMD64. Os PRs executam testes sem usar os tokens Docker Hub ou SSH; publicação e deploy são exclusivos da `main`. As Actions estão fixadas pelos SHAs dos respectivos fornecedores.
 
 ### Configuração necessária no GitHub
 
