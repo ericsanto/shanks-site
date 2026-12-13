@@ -92,7 +92,7 @@ export const rackAwarenessPage: DocPage = {
     {id: "proposta", title: "Por que pensar em racks?", blocks: [
       {kind: "text", text: "O HDFS usa a topologia de racks para posicionar réplicas: por padrão, uma réplica fica perto de quem escreve e as outras vão para um rack diferente. O YARN também usa essa informação para preferir tarefas próximas dos dados."},
       {kind: "text", text: "Em um laboratório heterogêneo não existem racks físicos. Um Raspberry Pi em Aracaju, um notebook em Lagarto e uma VM na nuvem estão ligados por redes com latências muito diferentes. A ideia é usar o RTT medido entre os participantes para descobrir quais máquinas estão realmente próximas."},
-      {kind: "callout", title: "Em desenvolvimento", text: "Este recurso ainda não existe na CLI do SHANKS. A página descreve como ele poderia funcionar, com máquinas e RTTs ilustrativos."},
+      {kind: "callout", title: "Em desenvolvimento", text: "Este recurso ainda não está disponível na CLI do SHANKS. Quando estiver pronto, a criação dos racks será executada automaticamente assim que o cluster for iniciado. A página usa máquinas e RTTs ilustrativos."},
     ]},
     {id: "fluxo", title: "Veja o fluxo em quatro etapas", blocks: [
       {kind: "text", text: "Avance passo a passo ou deixe rodar. Mude o limiar de corte para ver como os racks mudam: com 5 ms, Aracaju e Lagarto ficam separados; com 10 ms, as duas cidades formam um único rack."},
@@ -108,6 +108,7 @@ export const rackAwarenessPage: DocPage = {
       {kind: "callout", title: "A garantia que interessa", text: "Com complete linkage, cortar o dendrograma em 5 ms significa que qualquer par de máquinas do mesmo rack responde em menos de 5 ms. É uma definição simples de “estar no mesmo rack”."},
     ]},
     {id: "hadoop", title: "Como chegaria ao Hadoop", blocks: [
+      {kind: "text", text: "A criação dos racks será executada automaticamente assim que o cluster for iniciado. Não haverá um comando separado: ao subir o laboratório, o SHANKS percorre as quatro etapas abaixo antes de liberar HDFS e YARN."},
       {kind: "steps", items: [
         {title: "Medir", text: "Cada participante mede o RTT até os demais, com várias amostras. A mediana reduz o efeito de picos momentâneos."},
         {title: "Agrupar", text: "O SHANKS executa o complete linkage sobre a matriz de RTT. Para dezenas de máquinas, o custo é pequeno."},

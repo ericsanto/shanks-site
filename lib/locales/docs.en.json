@@ -707,7 +707,7 @@
   "O HDFS usa a topologia de racks para posicionar réplicas: por padrão, uma réplica fica perto de quem escreve e as outras vão para um rack diferente. O YARN também usa essa informação para preferir tarefas próximas dos dados.": "HDFS uses the rack topology to place replicas: by default, one replica stays close to the writer and the others go to a different rack. YARN also uses this information to prefer tasks close to the data.",
   "Em um laboratório heterogêneo não existem racks físicos. Um Raspberry Pi em Aracaju, um notebook em Lagarto e uma VM na nuvem estão ligados por redes com latências muito diferentes. A ideia é usar o RTT medido entre os participantes para descobrir quais máquinas estão realmente próximas.": "A heterogeneous lab has no physical racks. A Raspberry Pi in Aracaju, a laptop in Lagarto and a cloud VM are linked by networks with very different latencies. The idea is to use the RTT measured between participants to find out which machines are really close to each other.",
   "Em desenvolvimento": "In development",
-  "Este recurso ainda não existe na CLI do SHANKS. A página descreve como ele poderia funcionar, com máquinas e RTTs ilustrativos.": "This feature does not exist in the SHANKS CLI yet. This page describes how it could work, with illustrative machines and RTTs.",
+  "Este recurso ainda não está disponível na CLI do SHANKS. Quando estiver pronto, a criação dos racks será executada automaticamente assim que o cluster for iniciado. A página usa máquinas e RTTs ilustrativos.": "This feature is not available in the SHANKS CLI yet. Once it is ready, rack creation will run automatically as soon as the cluster is started. This page uses illustrative machines and RTTs.",
   "Veja o fluxo em quatro etapas": "See the flow in four stages",
   "Avance passo a passo ou deixe rodar. Mude o limiar de corte para ver como os racks mudam: com 5 ms, Aracaju e Lagarto ficam separados; com 10 ms, as duas cidades formam um único rack.": "Step through it or let it run. Change the cut threshold to see how the racks change: at 5 ms, Aracaju and Lagarto stay apart; at 10 ms, the two cities form a single rack.",
   "Por que complete linkage?": "Why complete linkage?",
@@ -743,5 +743,6 @@
   "Hadoop · Rack Awareness": "Hadoop · Rack Awareness",
   "Como o Hadoop usa a topologia de racks.": "How Hadoop uses the rack topology.",
   "Contribua com a proposta": "Contribute to the proposal",
-  "Discuta ideias, testes e melhorias com o projeto.": "Discuss ideas, tests and improvements with the project."
+  "Discuta ideias, testes e melhorias com o projeto.": "Discuss ideas, tests and improvements with the project.",
+  "A criação dos racks será executada automaticamente assim que o cluster for iniciado. Não haverá um comando separado: ao subir o laboratório, o SHANKS percorre as quatro etapas abaixo antes de liberar HDFS e YARN.": "Rack creation will run automatically as soon as the cluster is started. There will be no separate command: when the lab comes up, SHANKS goes through the four stages below before HDFS and YARN are ready."
 }
