@@ -2,6 +2,7 @@ import examples from "./doc-examples.json";
 import {contributionPages} from "./contribution-docs";
 import {twoGpuExperimentPage} from "./two-gpu-experiment";
 import {gettingStartedPage} from "./getting-started";
+import {rackAwarenessPage} from "./rack-awareness";
 
 export type DocBlock =
   | {kind:"text";text:string}
@@ -13,7 +14,8 @@ export type DocBlock =
   | {kind:"links";items:{title:string;description:string;href:string}[]}
   | {kind:"config"}
   | {kind:"parallel"}
-  | {kind:"grafana"};
+  | {kind:"grafana"}
+  | {kind:"rack"};
 export type DocSection = {id:string;title:string;blocks:DocBlock[]};
 export type DocPage = {slug:string;navTitle?:string;title:string;group:string;summary:string;time:string;tag:string;sections:DocSection[]};
 const p=(text:string):DocBlock=>({kind:"text",text});
@@ -114,5 +116,6 @@ PY`)]},
     {id:"medir",title:"Compare experimentos com critério",blocks:[{kind:"steps",items:[{title:"Registre a configuração",text:"Versões, participantes, recursos, rede, modelo, precisão, dados e batch global."},{title:"Separe preparação e execução",text:"Registre carregamento e aquecimento separadamente. Sincronize a GPU nas fronteiras da medição."},{title:"Repita o mesmo trabalho",text:"Use o mesmo volume de dados e passos, repita os cenários e compare uma medida robusta, como a mediana."},{title:"Relacione tempo e métricas",text:"Use throughput, memória, utilização e tráfego para explicar o resultado, junto da loss e da correção do treinamento."}]},p("Speedup é o tempo da configuração de referência dividido pelo tempo da nova configuração, para o mesmo trabalho. Se mudar o batch global ou o volume de processamento, registre essa diferença antes de comparar os tempos.")]},
     {id:"checkpoints",title:"Preserve resultados e checkpoints",blocks:[p("Os scripts deste site salvam pesos localmente. Copie os arquivos para um destino persistente depois de verificar o resultado. Em um pipeline, reúna os arquivos de todas as etapas; no DDP deste exemplo, os pesos são salvos apenas pelo rank 0."),p("Um checkpoint para retomar o treino precisa incluir os estados relevantes do modelo, otimizador, scheduler, progresso e geradores aleatórios. O inventário YAML e o armazenamento de um arquivo, por si só, não implementam recuperação automática de treinamento."),{kind:"links",items:[{title:"Rever o config.yml",description:"Confirme endereços e limites de cada participante.",href:"/docs/configuracao"},{title:"Rever os modos de paralelismo",description:"Identifique que parte do trabalho está sendo distribuída.",href:"/docs/treinamento-distribuido"}]}]},
   ]},
+  rackAwarenessPage,
   ...contributionPages,
 ];
