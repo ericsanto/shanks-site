@@ -66,7 +66,7 @@ for (const group of ["ui", "docs"]) {
   assert.deepEqual(Object.keys(en).sort(), Object.keys(es).sort(), `Different ${group} catalog keys`);
 }
 
-for (const filename of ["home", "docs-shell", "doc-widgets", "grafana-gallery", "language-switcher"]) {
+for (const filename of ["home", "docs-shell", "doc-widgets", "grafana-gallery", "language-switcher", "rack-awareness-demo"]) {
   const file = resolve(root, `components/shanks/${filename}.tsx`);
   const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   function check(node) {

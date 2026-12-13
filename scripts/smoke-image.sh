@@ -35,6 +35,9 @@ curl --fail --silent --show-error \
   http://127.0.0.1:9000/docs/primeiros-passos/ > "$workdir/guide.html"
 grep -q 'sudo shanks start' "$workdir/guide.html"
 curl --fail --silent --show-error \
+  http://127.0.0.1:9000/docs/rack-awareness/ > "$workdir/rack.html"
+grep -Fq 'Racks pela latência' "$workdir/rack.html"
+curl --fail --silent --show-error \
   http://127.0.0.1:9000/examples/config.yml > "$workdir/config.yml"
 grep -q 'namenode:' "$workdir/config.yml"
 curl --fail --silent --show-error \

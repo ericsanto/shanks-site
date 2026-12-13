@@ -9,6 +9,7 @@ import {docHref} from "@/lib/i18n";
 import {CodeBlock,ConfigPlayground,InlineText,ParallelDemo} from "./doc-widgets";
 import {BrandMark} from "./brand";
 import {GrafanaGallery} from "./grafana-gallery";
+import {RackAwarenessDemo} from "./rack-awareness-demo";
 
 function Block({block}:{block:DocBlock}){
  const {locale}=useI18n();
@@ -23,6 +24,7 @@ function Block({block}:{block:DocBlock}){
     case "config":return <ConfigPlayground/>;
     case "parallel":return <ParallelDemo/>;
     case "grafana":return <GrafanaGallery compact/>;
+    case "rack":return <RackAwarenessDemo/>;
   }
 }
 const normalize=(text:string)=>text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
