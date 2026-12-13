@@ -84,15 +84,15 @@ export const rackAwarenessPage: DocPage = {
   slug: "rack-awareness",
   navTitle: "Rack awareness por RTT",
   title: "Racks pela latência, não pelo cabo.",
-  group: "FUTURO DO SHANKS",
-  summary: "Uma proposta em estudo: medir o RTT entre os participantes e usar complete linkage para organizar a topologia de racks do Hadoop.",
+  group: "EM DESENVOLVIMENTO",
+  summary: "Um recurso em desenvolvimento: medir o RTT entre os participantes e usar complete linkage para organizar a topologia de racks do Hadoop.",
   time: "6 min",
-  tag: "PROPOSTA · RACK AWARENESS",
+  tag: "EM DESENVOLVIMENTO · RACK AWARENESS",
   sections: [
     {id: "proposta", title: "Por que pensar em racks?", blocks: [
       {kind: "text", text: "O HDFS usa a topologia de racks para posicionar réplicas: por padrão, uma réplica fica perto de quem escreve e as outras vão para um rack diferente. O YARN também usa essa informação para preferir tarefas próximas dos dados."},
       {kind: "text", text: "Em um laboratório heterogêneo não existem racks físicos. Um Raspberry Pi em Aracaju, um notebook em Lagarto e uma VM na nuvem estão ligados por redes com latências muito diferentes. A ideia é usar o RTT medido entre os participantes para descobrir quais máquinas estão realmente próximas."},
-      {kind: "callout", title: "Proposta em estudo", text: "Este recurso ainda não existe na CLI do SHANKS. A página descreve como ele poderia funcionar, com máquinas e RTTs ilustrativos."},
+      {kind: "callout", title: "Em desenvolvimento", text: "Este recurso ainda não existe na CLI do SHANKS. A página descreve como ele poderia funcionar, com máquinas e RTTs ilustrativos."},
     ]},
     {id: "fluxo", title: "Veja o fluxo em quatro etapas", blocks: [
       {kind: "text", text: "Avance passo a passo ou deixe rodar. Mude o limiar de corte para ver como os racks mudam: com 5 ms, Aracaju e Lagarto ficam separados; com 10 ms, as duas cidades formam um único rack."},

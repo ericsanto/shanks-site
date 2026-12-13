@@ -124,6 +124,6 @@ export function RackAwarenessDemo(){
       </svg></div>
     </figure>
     {phase===3&&<div className="rack-output"><CodeBlock code={`# ${t("Gerado a partir do corte em {ms} ms",{ms:fmt(threshold,locale)})}\n${mapping}`} filename="topology.data" language="text" short/></div>}
-    <p className="rack-footnote">{t("Proposta · máquinas e RTTs ilustrativos · não representa uma medição real")}</p>
+    <p className="rack-footnote">{t("Em desenvolvimento · máquinas e RTTs ilustrativos · não representa uma medição real")}</p>
   </div>;
 }

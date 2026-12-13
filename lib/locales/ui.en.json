@@ -405,7 +405,7 @@
   "Passo anterior": "Previous step",
   "Passo {current} de {total}": "Step {current} of {total}",
   "Pausar": "Pause",
-  "Proposta · máquinas e RTTs ilustrativos · não representa uma medição real": "Proposal · illustrative machines and RTTs · not a real measurement",
+  "Em desenvolvimento · máquinas e RTTs ilustrativos · não representa uma medição real": "In development · illustrative machines and RTTs · not a real measurement",
   "Próximo passo": "Next step",
   "Reiniciar": "Restart",
   "Repare: pi6–nb1 tem só 4,1 ms, mas o maior RTT entre Aracaju e Lagarto passa do limiar. Por isso as cidades não se juntam.": "Note: pi6–nb1 is only 4.1 ms, but the largest RTT between Aracaju and Lagarto is above the threshold. That is why the cities do not merge.",
